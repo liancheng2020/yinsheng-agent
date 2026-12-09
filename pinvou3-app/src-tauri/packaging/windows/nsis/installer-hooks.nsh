@@ -51,35 +51,70 @@ pinvou_vc_redist_install:
   SetOutPath "$PLUGINSDIR"
   File "/oname=$PLUGINSDIR\VC_redist.x64.exe" "${PINVOU_HOOKS_DIR}\..\..\..\target\windows-runtime\nsis\vc_redist\VC_redist.x64.exe"
   File "/oname=$PLUGINSDIR\pinvou-vcredist-temp-preflight.ps1" "${PINVOU_HOOKS_DIR}\..\..\..\packaging\windows\nsis\vcredist-temp-preflight.ps1"
-  nsExec::ExecToStack 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\pinvou-vcredist-temp-preflight.ps1"'
-  Pop $6
-  Pop $7
-  ${If} $6 != 0
-    SetRegView lastused
-    DetailPrint "VC++ prerequisite temp preflight failed: $7"
-    MessageBox MB_ICONSTOP|MB_OK "无法修复 Microsoft Visual C++ 运行库所需的系统临时目录。请确认以管理员身份安装，并检查安全策略或杀毒软件是否阻止了安装程序脚本。$\r$\nFailed to repair the Windows Installer temporary directories: $7. Verify the install is elevated and that security policy or antivirus is not blocking installer scripts." /SD IDOK
-    Abort
-  ${EndIf}
-  DetailPrint "$7"
-  System::Call 'Kernel32::SetEnvironmentVariableW(w "TEMP", w "$WINDIR\Temp") i.r8'
-  System::Call 'Kernel32::SetEnvironmentVariableW(w "TMP", w "$WINDIR\Temp") i.r8'
-  SetOutPath "$INSTDIR"
-  ClearErrors
-  ExecWait '"$PLUGINSDIR\VC_redist.x64.exe" /install /quiet /norestart /log "$WINDIR\Temp\Pinvou3-vcredist.log"' $5
-  IfErrors pinvou_vc_redist_exec_failed
+  ; Elevation probe: IsUserAdmin() returns TRUE only when the process token
+  ; actually carries the ENABLED Administrators group, so it stays FALSE for
+  ; admin-group accounts running unelevated under UAC. A per-user
+  ; (currentUser) install always runs unelevated: the machine-level temp
+  ; repair must be skipped, and the VC++ runtime install needs its own
+  ; single elevation prompt.
+  System::Call 'shell32::IsUserAdmin() i.r8'
+  ${If} $8 = 1
+    nsExec::ExecToStack 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\pinvou-vcredist-temp-preflight.ps1"'
+    Pop $6
+    Pop $7
+    ${If} $6 != 0
+      SetRegView lastused
+      DetailPrint "VC++ prerequisite temp preflight failed: $7"
+      MessageBox MB_ICONSTOP|MB_OK "无法修复 Microsoft Visual C++ 运行库所需的临时目录（错误：$7）。请检查安全策略或杀毒软件是否阻止了安装程序脚本；若多次失败，请尝试以管理员身份运行安装包。$\r$\nFailed to repair the Windows Installer temporary directories: $7. Verify that security policy or antivirus is not blocking installer scripts; if the problem persists, run the installer as administrator." /SD IDOK
+      Abort
+    ${EndIf}
+    DetailPrint "$7"
+    System::Call 'Kernel32::SetEnvironmentVariableW(w "TEMP", w "$WINDIR\Temp") i.r8'
+    System::Call 'Kernel32::SetEnvironmentVariableW(w "TMP", w "$WINDIR\Temp") i.r8'
+    SetOutPath "$INSTDIR"
+    ClearErrors
+    ExecWait '"$PLUGINSDIR\VC_redist.x64.exe" /install /quiet /norestart /log "$WINDIR\Temp\Pinvou3-vcredist.log"' $5
+    IfErrors pinvou_vc_redist_exec_failed
 
-  IntCmp $5 0 pinvou_vc_redist_ready 0 0
-  IntCmp $5 3010 pinvou_vc_redist_reboot 0 0
-  ; 1638 = ERROR_PRODUCT_VERSION ("another version of this product is
-  ; already installed"): for the VC++ redistributable this fires when a
-  ; newer runtime is present, so continue without touching it. This
-  ; outcome is reachable when the registry version values above are stale
-  ; or missing while a newer runtime is actually installed - aborting here
-  ; would leave the machine un-installable despite an adequate runtime.
-  IntCmp $5 1638 pinvou_vc_redist_ready 0 0
-  IntCmp $5 1632 pinvou_vc_redist_temp_failed 0 0
-  IntCmp $5 -2147023264 pinvou_vc_redist_temp_failed 0 0
-  IntCmp $5 1641 pinvou_vc_redist_reboot pinvou_vc_redist_exit_failed pinvou_vc_redist_exit_failed
+    IntCmp $5 0 pinvou_vc_redist_ready 0 0
+    IntCmp $5 3010 pinvou_vc_redist_reboot 0 0
+    ; 1638 = ERROR_PRODUCT_VERSION ("another version of this product is
+    ; already installed"): for the VC++ redistributable this fires when a
+    ; newer runtime is present, so continue without touching it. This
+    ; outcome is reachable when the registry version values above are stale
+    ; or missing while a newer runtime is actually installed - aborting here
+    ; would leave the machine un-installable despite an adequate runtime.
+    IntCmp $5 1638 pinvou_vc_redist_ready 0 0
+    IntCmp $5 1632 pinvou_vc_redist_temp_failed 0 0
+    IntCmp $5 -2147023264 pinvou_vc_redist_temp_failed 0 0
+    IntCmp $5 1641 pinvou_vc_redist_reboot pinvou_vc_redist_exit_failed pinvou_vc_redist_exit_failed
+  ${Else}
+    ; Per-user install: the installer itself stays unelevated. Both the
+    ; machine-level temp repair (fixes error 1632) and the VC++ runtime
+    ; install require elevation, so run them together inside one elevated
+    ; PowerShell - the whole prerequisite costs a single UAC prompt.
+    DetailPrint "正在安装 VC++ 运行库（需要一次管理员确认）... / Installing the VC++ runtime (one elevation prompt)..."
+    ClearErrors
+    ExecShellWait "runas" "powershell" "-NoProfile -ExecutionPolicy Bypass -Command $\"& '$PLUGINSDIR\pinvou-vcredist-temp-preflight.ps1' -WindowsRoot '$WINDIR'; & '$PLUGINSDIR\VC_redist.x64.exe' '/install /quiet /norestart /log $WINDIR\Temp\Pinvou3-vcredist.log'; exit $$LASTEXITCODE$\"" SW_SHOWNORMAL
+    ${If} ${Errors}
+      ; UAC declined or the elevated process could not be launched.
+      StrCpy $5 1223
+      ClearErrors
+    ${Else}
+      Pop $5
+    ${EndIf}
+    IntCmp $5 0 pinvou_vc_redist_ready 0 0
+    IntCmp $5 3010 pinvou_vc_redist_reboot 0 0
+    IntCmp $5 1638 pinvou_vc_redist_ready 0 0
+    IntCmp $5 1641 pinvou_vc_redist_reboot 0 0
+    ; Declined (1223) or any other failure: do not block the per-user
+    ; install. The registry check above can be a false alarm on machines
+    ; with a newer-but-stale registry entry, so keep the runtime installer
+    ; next to the app and let the user run it manually.
+    CopyFiles /SILENT "$PLUGINSDIR\VC_redist.x64.exe" "$INSTDIR\VC_redist.x64.exe"
+    MessageBox MB_ICONEXCLAMATION|MB_OK "VC++ 运行库未完成安装（你取消了管理员确认，或安装未成功）。应用可能无法启动；请在安装目录中运行 VC_redist.x64.exe 完成安装后重新启动应用。$\r$\nThe VC++ runtime was not installed (elevation declined or install failed). The app may fail to start; run VC_redist.x64.exe from the install directory, then relaunch the app." /SD IDOK
+    Goto pinvou_vc_redist_ready
+  ${EndIf}
 
 pinvou_vc_redist_exec_failed:
   SetRegView lastused

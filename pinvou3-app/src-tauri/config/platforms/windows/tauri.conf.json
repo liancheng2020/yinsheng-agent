@@ -6,6 +6,9 @@
       "resources/platforms/windows/chrome-devtools-mcp/": "runtime/chrome-devtools-mcp"
     },
     "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
       "wix": {
         "template": "packaging/windows/wix/main.wxs",
         "fragmentPaths": [
@@ -21,7 +24,7 @@
         ]
       },
       "nsis": {
-        "installMode": "perMachine",
+        "installMode": "currentUser",
         "template": "packaging/windows/nsis/installer-template.nsi",
         "installerHooks": "packaging/windows/nsis/installer-hooks.nsh",
         "installerIcon": "icons/icon.ico",

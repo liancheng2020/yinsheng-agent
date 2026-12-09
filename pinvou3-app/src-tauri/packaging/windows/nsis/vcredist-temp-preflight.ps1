@@ -152,8 +152,12 @@ $windowsRootPath = [System.IO.Path]::GetFullPath($WindowsRoot).TrimEnd('\')
 $windowsTempPath = Join-Path $windowsRootPath "Temp"
 $windowsInstallerPath = Join-Path $windowsRootPath "Installer"
 
-Ensure-SystemDirectory -Path $windowsTempPath
-Ensure-SystemDirectory -Path $windowsInstallerPath -HiddenSystem
+if (-not $SkipMachineEnvironment) {
+  Ensure-SystemDirectory -Path $windowsTempPath
+  Ensure-SystemDirectory -Path $windowsInstallerPath -HiddenSystem
+} else {
+  Write-Host "Skipping machine-level Windows Installer directory repair (unelevated run)."
+}
 
 if (-not $SkipMachineEnvironment) {
   [string]$machineTemp = ""
