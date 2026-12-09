@@ -106,6 +106,9 @@ function imageCapabilityForCatalogModel(model) {
 /** @type {SettingsModelEntry[]} */
 const EMPTY_MODELS = [];
 
+// 本地定制：设为 false 以隐藏设置页的「用户交流」入口（社区面板代码保持原样）。
+const COMMUNITY_SECTION_VISIBLE = false;
+
 /**
  * @param {MemoryItem} item - Memory item with timestamps.
  * @param {MemoryCardCopy} copy - Localized memory card copy.
@@ -3764,7 +3767,8 @@ function hasStoredCredential(record) {
                 {canUseSuperPermission && <SectionButton id="permissions" icon={<Wrench size={17} />} label={t.uiSettings.permissions} active={activeSection === 'permissions'} onSelect={setActiveSection} />}
                 {canUpdateApp && <SectionButton id="update" icon={<RefreshCw size={17} />} label={t.uiSettings.update} dot={hasUpdate} active={activeSection === 'update'} onSelect={setActiveSection} />}
                 <SectionButton id="help" icon={<MessageSquare size={17} />} label={t.uiSettings.help} active={activeSection === 'help'} onSelect={setActiveSection} />
-                <SectionButton id="community" icon={<Users size={17} />} label={t.uiSettings.community} active={activeSection === 'community'} onSelect={setActiveSection} />
+                {/* 本地定制：隐藏「用户交流」入口（面板与文案保留，改回 true 即可恢复） */}
+                {COMMUNITY_SECTION_VISIBLE && <SectionButton id="community" icon={<Users size={17} />} label={t.uiSettings.community} active={activeSection === 'community'} onSelect={setActiveSection} />}
               </div>
             </aside>
             {onCloseSettings && (

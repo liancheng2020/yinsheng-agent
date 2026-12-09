@@ -1,1 +1,1 @@
-export const trayLabels = { "open": "Open Pinvou Agent", "exit": "Exit" };
+export const trayLabels = { "open": "Open Yinsheng Assistant", "exit": "Exit" };

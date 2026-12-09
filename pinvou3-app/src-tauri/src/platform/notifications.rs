@@ -29,11 +29,11 @@ const TASK_COMPLETED_BODY_EN: &str =
 const TASK_COMPLETED_TITLE_JA: &str = "タスクが完了しました";
 const TASK_COMPLETED_BODY_JA: &str = "タスクが正常に完了しました。エディターで結果を確認できます。";
 const INPUT_NEEDED_TITLE_ZH: &str = "需要你的输入";
-const INPUT_NEEDED_BODY_ZH: &str = "任务正在等待你的回复，请打开品悟继续。";
+const INPUT_NEEDED_BODY_ZH: &str = "任务正在等待你的回复，请打开寅生财税继续。";
 const INPUT_NEEDED_TITLE_EN: &str = "Input needed";
-const INPUT_NEEDED_BODY_EN: &str = "The task is waiting for your reply. Open Pinvou to continue.";
+const INPUT_NEEDED_BODY_EN: &str = "The task is waiting for your reply. Open Yinsheng to continue.";
 const INPUT_NEEDED_TITLE_JA: &str = "入力が必要です";
-const INPUT_NEEDED_BODY_JA: &str = "タスクが返信を待っています。Pinvou を開いて続行してください。";
+const INPUT_NEEDED_BODY_JA: &str = "タスクが返信を待っています。Yinsheng を開いて続行してください。";
 
 /// Copy per notification kind, keyed by the saved UI language (`UserPrefs::load`,
 /// the same source the system tray localizes from). Resolved at send time so a
@@ -299,14 +299,14 @@ mod tests {
             for (tag, input, completed) in [
                 (
                     "zh-Hans",
-                    ("需要你的输入", "任务正在等待你的回复，请打开品悟继续。"),
+                    ("需要你的输入", "任务正在等待你的回复，请打开寅生财税继续。"),
                     ("任务已完成", "任务已成功完成。您可以在编辑器中查看结果。"),
                 ),
                 (
                     "en",
                     (
                         "Input needed",
-                        "The task is waiting for your reply. Open Pinvou to continue.",
+                        "The task is waiting for your reply. Open Yinsheng to continue.",
                     ),
                     (
                         "Task completed",
@@ -317,7 +317,7 @@ mod tests {
                     "ja",
                     (
                         "入力が必要です",
-                        "タスクが返信を待っています。Pinvou を開いて続行してください。",
+                        "タスクが返信を待っています。Yinsheng を開いて続行してください。",
                     ),
                     (
                         "タスクが完了しました",

@@ -76,7 +76,7 @@ fn try_install(app: &tauri::AppHandle, language: Language) -> anyhow::Result<()>
         .with_id(TRAY_ID)
         .with_guid(guid)
         .with_icon(icon)
-        .with_tooltip("Pinvou Agent")
+        .with_tooltip("寅生财税助手")
         .with_menu(Box::new(menu))
         .with_menu_on_left_click(false)
         .build()?;

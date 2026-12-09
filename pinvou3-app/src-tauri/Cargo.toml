@@ -255,7 +255,7 @@ enigo = "0.6"
 # 期望的 objc2 family major 一致即可。具体 patch 由 Cargo.lock 在 lockfile 阶段
 # 固定(当前 0.6.4 / 0.3.2)。如未来需要绝对复现同一 ABI,改为精确锁 `=0.6.4`。
 [target.'cfg(target_os = "macos")'.dependencies]
-tauri = { version = "2.12", features = ["macos-private-api"] }
+tauri = { version = "2.12", features = [] }
 objc2 = "0.6"
 objc2-app-kit = "0.3"
 objc2-foundation = "0.3"

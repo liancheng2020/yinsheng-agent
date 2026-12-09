@@ -249,6 +249,7 @@ function bundleClassicStartup(webBuild) {
 // resolveAppAssetUrl('...') literals to these lists and rejects stale entries.
 export const staticRuntimeAssetPaths = new Set([
   'assets/brand/brand-blue.png',
+  'assets/brand/brand-ys.png',
 ]);
 export const staticRuntimeAssetPrefixes = [
   'assets/tool-icons/',

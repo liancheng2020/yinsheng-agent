@@ -70,7 +70,7 @@ impl AgentBackend {
 
     pub fn display_name(self) -> &'static str {
         match self {
-            Self::Deepseek => "品悟",
+            Self::Deepseek => "寅生财税",
             Self::CodexAcp => "Codex",
             Self::ClaudeAcp => "Claude Code",
             Self::KimiAcp => "Kimi",

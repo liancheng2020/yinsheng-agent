@@ -17,7 +17,7 @@ function PinvouMonoLogo({ className = 'h-5 w-5', title }) {
 
 export function AcpAgentLogo({ agentId = 'codex', className = 'h-5 w-5', title }) {
   if (agentId === 'pinvou') {
-    return <PinvouMonoLogo className={className} title={title || '品悟'} />;
+    return <PinvouMonoLogo className={className} title={title || '寅生财税'} />;
   }
   if (agentId === 'codex') {
     return <CodexLogo className={className} title={title || 'Codex'} />;

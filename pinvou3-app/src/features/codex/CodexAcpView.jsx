@@ -481,7 +481,7 @@ function ElicitationCard({ elicitation, pending, onRespond, responding, copy, co
   );
 }
 
-// 原生（品悟 Engine）会话的选择确认卡：chat:user_input_required → submit_user_input。
+// 原生（寅生财税 Engine）会话的选择确认卡：chat:user_input_required → submit_user_input。
 // 选项归一化与自定义回复钉死与主聊天 UserInputCard 共用（shared/user-input-shared.js），
 // 但提交走显式 sessionId，不依赖 bridge 全局 activeSession。
 const NATIVE_CHAT_EVENTS = [
@@ -963,7 +963,7 @@ export function CodexAcpView({
     () => (activeSession ? describeKeychain(activeSession.workspace_roots) : null),
     [activeSession],
   );
-  // 原生（品悟 Engine）代码会话：发消息走 chat 命令 + chat:* 事件，会话状态按
+  // 原生（寅生财税 Engine）代码会话：发消息走 chat 命令 + chat:* 事件，会话状态按
   // session 缓存在 lane Map 里（后台会话的 turn 也能继续推进，切回不丢流式内容）。
   const isNativeAgent = activeAgentId === 'pinvou';
   const nativeLanesRef = useRef(new Map());
@@ -1192,7 +1192,7 @@ export function CodexAcpView({
   const nativeMultiAgentEnabled = nativeMultiAgentAvailable && nativeMultiAgentSelected;
   const activeAgentName = activeSession?.agent_name
     || agents?.find(agent => agent.agent_id === activeAgentId)?.agent_name
-    || (activeAgentId === 'pinvou' ? '品悟' : activeAgentId === 'claude' ? 'Claude Code' : activeAgentId === 'kimi' ? 'Kimi' : 'Codex');
+    || (activeAgentId === 'pinvou' ? '寅生财税' : activeAgentId === 'claude' ? 'Claude Code' : activeAgentId === 'kimi' ? 'Kimi' : 'Codex');
   const activeAgentIdRef = useRef(activeAgentId);
   activeAgentIdRef.current = activeAgentId;
   const rememberScrollBeforeRightPanelChange = useCallback(() => {
@@ -1716,7 +1716,7 @@ export function CodexAcpView({
     return refreshAcpAgentCatalog(setAgents, list => (
       isWeb || list.some(agent => agent?.agent_id === 'pinvou')
         ? list
-        : [{ agent_id: 'pinvou', agent_name: '品悟' }, ...list]
+        : [{ agent_id: 'pinvou', agent_name: '寅生财税' }, ...list]
     ));
   }
 
@@ -1824,7 +1824,7 @@ export function CodexAcpView({
     setSessionInfoSessionId(null);
     setSessionLoading(true);
     try {
-      // 原生（品悟）会话：历史与 turn timeline 来自 SavedSession / timing_events，
+      // 原生（寅生财税）会话：历史与 turn timeline 来自 SavedSession / timing_events，
       // 不走 ACP 的 timeline / pending / session_info 命令。
       if (nativeSessionIdsRef.current.has(id)) {
         const [saved, sessionTimeline] = await Promise.all([
@@ -2640,7 +2640,7 @@ export function CodexAcpView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- remote reconnect callback: subscription mounts only once; depending on refresh functions would repeatedly unbind/resubscribe
   }), []);
 
-  // 原生（品悟）会话的 engine 事件：按 session 推进对应 lane，仅当前会话 bump 渲染；
+  // 原生（寅生财税）会话的 engine 事件：按 session 推进对应 lane，仅当前会话 bump 渲染；
   // turn 边界顺手刷新会话列表（标题/时间戳），与 acp:event 的 turn_completed 处理对齐。
   // Note: nativeLaneTick is a view-wide version counter — lane is a mutable
   // ref object, and beyond the timeline projection, the memory popover /
@@ -3119,7 +3119,7 @@ export function CodexAcpView({
     });
   }
 
-  /// 原生（品悟 Engine）发送：草稿态先建会话（强制临时工作区），随后走 chat 命令；
+  /// 原生（寅生财税 Engine）发送：草稿态先建会话（强制临时工作区），随后走 chat 命令；
   /// 用户气泡乐观插入 lane，chat 命令同步失败（空消息 / turn 占用等）时回滚。
   async function sendNative(message, readyAttachments, voiceOperationId) {
     const attachmentsAtSend = attachments;
@@ -3362,7 +3362,7 @@ export function CodexAcpView({
     }
   }
 
-  // 原生（品悟）车道 deepseek 投影项渲染：agent_message 用 lane 保存的原始 markdown；
+  // 原生（寅生财税）车道 deepseek 投影项渲染：agent_message 用 lane 保存的原始 markdown；
   // user_input 走选择确认卡；plan_card 走方案审批卡；careful_blocked 是拦截提示
   // （无需交互）；system 是引擎透传提示。reasoning / tool_group 由 ConversationTimeline 默认渲染。
   function renderNativeItem(item) {
@@ -3747,7 +3747,7 @@ export function CodexAcpView({
                 )}
               </div>
             ) : isNativeAgent ? (
-              // 原生（品悟）会话没有 ACP 登录/安装状态机；错误由 chat:done 事件内联展示。
+              // 原生（寅生财税）会话没有 ACP 登录/安装状态机；错误由 chat:done 事件内联展示。
               null
             ) : (
               <>

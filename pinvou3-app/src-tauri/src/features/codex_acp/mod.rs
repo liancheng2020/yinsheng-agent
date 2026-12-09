@@ -2303,7 +2303,7 @@ impl AcpPool {
                     .context("原生项目会话缺少工作目录记录")?;
                 return validate_codex_project_workspace(&path).with_context(|| {
                     format!(
-                        "品悟会话绑定的项目目录已不可用: {}。请恢复该目录，或新建会话选择其他项目",
+                        "寅生财税会话绑定的项目目录已不可用: {}。请恢复该目录，或新建会话选择其他项目",
                         path.display()
                     )
                 });
